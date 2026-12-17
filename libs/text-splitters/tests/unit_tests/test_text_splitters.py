@@ -7,7 +7,7 @@ import random
 import re
 import string
 import textwrap
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 import pytest
 from langchain_core._api import suppress_langchain_beta_warning
@@ -342,6 +342,25 @@ def test_character_text_splitter_keep_separator_regex_end(
     output = splitter.split_text(text)
     expected_output = ["foo.", "bar.", "baz.", "123"]
     assert output == expected_output
+
+
+@pytest.mark.parametrize("keep_separator", [True, "start", "end"])
+def test_character_text_splitter_regex_separator_with_capturing_groups(
+    *, keep_separator: bool | Literal["start", "end"]
+) -> None:
+    """Test splitting on a regex separator that has capturing groups.
+
+    The groups that do not take part in a match must not reach the chunks.
+    """
+    text = "foo alpha bar beta baz"
+    splitter = CharacterTextSplitter(
+        separator=r"(alpha)|(beta)",
+        is_separator_regex=True,
+        chunk_size=1000,
+        chunk_overlap=0,
+        keep_separator=keep_separator,
+    )
+    assert splitter.split_text(text) == [text]
 
 
 @pytest.mark.parametrize(

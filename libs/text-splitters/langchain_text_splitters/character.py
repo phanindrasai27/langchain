@@ -67,8 +67,16 @@ def _split_text_with_regex(
     # Now that we have the separator, split the text
     if separator:
         if keep_separator:
-            # The parentheses in the pattern keep the delimiters in the result.
-            splits_ = re.split(f"({separator})", text)
+            # Split into alternating text and separator, keeping the text that matched.
+            # re.split would return the pattern's own groups as extra elements, and None
+            # for the ones that did not take part in a match.
+            splits_ = []
+            last_end = 0
+            for match in re.finditer(f"({separator})", text):
+                splits_.append(text[last_end : match.start()])
+                splits_.append(match.group(1))
+                last_end = match.end()
+            splits_.append(text[last_end:])
             splits = (
                 ([splits_[i] + splits_[i + 1] for i in range(0, len(splits_) - 1, 2)])
                 if keep_separator == "end"
